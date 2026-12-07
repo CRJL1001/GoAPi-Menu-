@@ -132,10 +132,11 @@ func (h *RecipiesHandler) ShowIngredients(c *gin.Context) {
 
 	rows, err := h.DB.Query(
 		timed_ctx,
-		`SELECT id_recipe, id_ingredient, count
-			FROM include_ingredients
-			WHERE id_recipe = $1
-			ORDER BY id_ingredient
+		`SELECT ii.id_recipe, ii.id_ingredient, ii.count, i.name
+			FROM include_ingredients AS ii
+			JOIN ingredients AS i ON i.id = ii.id_ingredient
+			WHERE ii.id_recipe = $1
+			ORDER BY ii.id_ingredient
 		`,
 		id,
 	)
@@ -158,6 +159,7 @@ func (h *RecipiesHandler) ShowIngredients(c *gin.Context) {
 			&ingredient.Id_recipe,
 			&ingredient.Id_ingredient,
 			&ingredient.Count,
+			&ingredient.Name,
 		); err != nil {
 			log.Printf("Lecture d'une association : %v", err)
 			c.JSON(http.StatusInternalServerError, gin.H{
