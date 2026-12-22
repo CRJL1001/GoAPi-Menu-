@@ -2,6 +2,15 @@
 
 Cette API écrite en Go permet de gérer des menus, des recettes et des ingrédients dans PostgreSQL.
 
+## Environnement de développement avec Nix
+
+```bash
+nix develop
+go test ./...
+```
+
+Le flake fournit Go, gopls, PostgreSQL 17 et les clients Docker et Docker Compose. Docker doit être démarré pour utiliser les services du projet.
+
 ## Initialisation de la base de données
 
 ```bash
