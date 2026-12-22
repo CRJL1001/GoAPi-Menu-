@@ -53,7 +53,7 @@ func TestMenuAssociationDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkAssociationResponse(t, router, "GET", "/menus/4000000001/recipies", "", 500,
-		`{"error":"Impossible de récupérer les recettes du menu"}`)
+		`{"error":"Lecture des associations a échoué"}`)
 	checkAssociationResponse(t, router, "POST", "/menus/add_recipe_to_menu",
 		`{"id_menu":4000000001,"id_recipe":3000000001,"count":1}`, 500,
 		`{"error":"Impossible de créer la relation"}`)

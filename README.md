@@ -50,7 +50,8 @@ Remplacez `:id`, `:recipe_id` et `:ingredient_id` dans les routes et les identif
 | `/recipies/:id` | PATCH | Renommer une recette | `{"name": "Soupe de carottes"}` |
 | `/recipies/:id` | DELETE | Supprimer une recette | — |
 | `/recipies/:id/ingredients` | GET | Lister les ingrédients d’une recette | — |
-| `/recipies/add_ingredient_to_recipe` | POST | Ajouter un ingrédient à une recette | `{"id_recipe": 3, "id_ingredient": 7, "count": 2}` |
+| `/recipies/ingredient` | POST | Ajouter un ingrédient à une recette | `{"id_recipe": 3, "id_ingredient": 7, "count": 2}` |
+| `/recipies/ingredient` | PATCH | Modifier la quantité d’un ingrédient dans une recette | `{"id_recipe": 3, "id_ingredient": 7, "count": 5}` |
 | `/recipies/:id/ingredients/:ingredient_id` | DELETE | Retirer un ingrédient d’une recette sans supprimer l’ingrédient ni la recette | — |
 | `/menus` | GET | Lister tous les menus | — |
 | `/menus/:id` | GET | Consulter un menu | — |

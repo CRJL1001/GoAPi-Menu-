@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	Models "github.com/m/models"
@@ -138,4 +139,78 @@ func (h *IncludeIngredientHandler) Delete(c *gin.Context) {
 
 	log.Printf("Création d'une association")
 	c.Status(http.StatusNoContent)
+}
+
+func (h *IncludeIngredientHandler) Update(c *gin.Context){
+	type Relation struct { //input
+		Id_ingredient int64 `json:"id_ingredient"`
+		Id_recipe     int64 `json:"id_recipe"`
+		Count         int   `json:"count"`
+	}
+
+	var input Relation
+
+	c.Request.Body = http.MaxBytesReader(
+		c.Writer,
+		c.Request.Body,
+		4096,
+	)
+
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error" : "Corps JSON invalide",
+		})
+		return
+	}
+
+	if input.Id_ingredient <= 0 || input.Id_recipe <= 0 || input.Count <= 0 {
+                c.JSON(http.StatusBadRequest, gin.H{
+                        "error": "Les ids et le compte ne peuvent pas être négatif ou null",
+                })
+                return
+        }
+
+    if input.Count > math.MaxInt32 {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "Le compte dépasse la valeur maximale autorisée"})
+            return
+    }
+
+	helper := HandlersHelper{DB: h.DB}
+
+	if !helper.IngredientExists(c, input.Id_ingredient){
+		return
+	}
+
+	if !helper.RecipeExists(c, input.Id_recipe){
+		return
+	}
+
+	timed_ctx, cancel := context.WithTimeout(c.Request.Context(), 5 * time.Second)
+	defer cancel()
+
+	var updated Relation
+
+	err := h.DB.QueryRow(
+		timed_ctx,
+		`UPDATE include_ingredients SET count = $1 WHERE id_ingredient = $2 AND id_recipe = $3 RETURNING id_ingredient, id_recipe, count`,
+		input.Count, input.Id_ingredient, input.Id_recipe,
+	).Scan(&updated.Id_ingredient, &updated.Id_recipe, &updated.Count)
+
+	if errors.Is(err, pgx.ErrNoRows){
+		c.JSON(http.StatusNotFound, gin.H{
+			"error" : "Ingrédient non associé à une recette",
+		})
+		return
+	}
+
+	if err != nil {
+		log.Printf("Modification d'une association : %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error" : "Impossible de modifier la relation",
+		})
+		return
+	}
+
+
+	c.JSON(http.StatusOK, updated)
 }

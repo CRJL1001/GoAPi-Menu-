@@ -141,5 +141,5 @@ func TestRecipeDeleteDatabase(t *testing.T) {
 	checkAssociationResponse(t, router, http.MethodGet, "/menus/4000000001/recipies", "", http.StatusOK,
 		`[{"id_menu":4000000001,"id_recipe":3000000002,"count":2}]`)
 	checkAssociationResponse(t, router, http.MethodGet, "/recipies/3000000003/ingredients", "", http.StatusOK,
-		`[{"id_recipe":3000000003,"id_ingredient":5000000001,"count":3}]`)
+		`[{"id_recipe":3000000003,"id_ingredient":5000000001,"count":3,"name":"Tomate"}]`)
 }
