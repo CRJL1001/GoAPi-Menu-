@@ -31,6 +31,7 @@ func Register(router *gin.Engine, db *pgxpool.Pool) {
 	menus.POST("/add_recipe_to_menu", include_recipe_handler.Create)
 	menus.DELETE("/:id", menu_handler.Delete)
 	menus.GET("/:id/recipies", menu_handler.ShowRecipies)
+	menus.DELETE("/:id/recipies/:recipe_id", include_recipe_handler.Delete)
 	menus.PATCH("/:id", menu_handler.Update)
 	menus.GET("/:id/ingredients", menu_handler.ShowIngredients)
 	recipies := router.Group("/recipies")

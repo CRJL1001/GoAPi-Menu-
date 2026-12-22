@@ -26,7 +26,7 @@ docker compose exec -T db psql -U app -d appdb -v ON_ERROR_STOP=1 --single-trans
 
 Indiquez votre clé dans l’en-tête `Menu-API-Key` de chaque requête. Si la requête contient un corps JSON, ajoutez l’en-tête `Content-Type: application/json`.
 
-Remplacez `:id` et `:ingredient_id` dans les routes et les identifiants des exemples par ceux de votre base de données. Un tiret (—) indique que la requête ne nécessite aucun corps.
+Remplacez `:id`, `:recipe_id` et `:ingredient_id` dans les routes et les identifiants des exemples par ceux de votre base de données. Un tiret (—) indique que la requête ne nécessite aucun corps.
 
 | Route | Méthode | Action | Exemple de corps de requête (JSON) |
 | --- | --- | --- | --- |
@@ -51,3 +51,4 @@ Remplacez `:id` et `:ingredient_id` dans les routes et les identifiants des exem
 | `/menus/:id/recipies` | GET | Lister les recettes d’un menu | — |
 | `/menus/:id/ingredients` | GET | Afficher la quantité totale de chaque ingrédient du menu | — |
 | `/menus/add_recipe_to_menu` | POST | Ajouter une recette à un menu | `{"id_menu": 1, "id_recipe": 3, "count": 2}` |
+| `/menus/:id/recipies/:recipe_id` | DELETE | Retirer une recette d’un menu sans supprimer le menu ni la recette | — |
