@@ -144,5 +144,5 @@ func TestUpdateDatabase(t *testing.T) {
 	checkAssociationResponse(t, router, http.MethodGet, "/menus/3000000001/recipies", "", http.StatusOK,
 		`[{"id_menu":3000000001,"id_recipe":3000000001,"count":3}]`)
 	checkAssociationResponse(t, router, http.MethodGet, "/recipies/3000000001/ingredients", "", http.StatusOK,
-		`[{"id_recipe":3000000001,"id_ingredient":3000000001,"count":2}]`)
+		`[{"id_recipe":3000000001,"id_ingredient":3000000001,"count":2,"name":"`+strings.Repeat("é", 100)+`"}]`)
 }

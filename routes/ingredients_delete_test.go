@@ -80,6 +80,6 @@ func TestIngredientDeleteDatabase(t *testing.T) {
 		checkAssociationResponse(t, router, http.MethodGet, "/ingredients/3000000002", "", http.StatusOK,
 			`{"id":3000000002,"name":"Oignon"}`)
 		checkAssociationResponse(t, router, http.MethodGet, "/recipies/4000000001/ingredients", "", http.StatusOK,
-			`[{"id_recipe":4000000001,"id_ingredient":3000000002,"count":2}]`)
+			`[{"id_recipe":4000000001,"id_ingredient":3000000002,"count":2,"name":"Oignon"}]`)
 	})
 }

@@ -84,13 +84,19 @@ func TestAssociationDatabase(t *testing.T) {
 		status                   int
 		want                     string
 	}{
-		{"missing recipe", "POST", "/recipies/add_ingredient_to_recipe", `{"id_recipe":1,"id_ingredient":3000000001,"count":2}`, 404, `{"error":"La recette renseignée n'existe pas"}`},
-		{"missing ingredient", "POST", "/recipies/add_ingredient_to_recipe", `{"id_recipe":4000000001,"id_ingredient":1,"count":2}`, 404, `{"error":"L'ingrédient renseigné n'existe pas"}`},
-		{"create onion", "POST", "/recipies/add_ingredient_to_recipe", `{"id_recipe":4000000001,"id_ingredient":3000000002,"count":3}`, 201, `{"id_recipe":4000000001,"id_ingredient":3000000002,"count":3}`},
-		{"create tomato", "POST", "/recipies/add_ingredient_to_recipe", `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2}`, 201, `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2}`},
-		{"duplicate", "POST", "/recipies/add_ingredient_to_recipe", `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":7}`, 409, `{"error":"Cet ingrédient est déjà associé à la recette"}`},
-		{"other recipe", "POST", "/recipies/add_ingredient_to_recipe", `{"id_recipe":4000000002,"id_ingredient":3000000001,"count":2147483647}`, 201, `{"id_recipe":4000000002,"id_ingredient":3000000001,"count":2147483647}`},
-		{"sorted and filtered", "GET", "/recipies/4000000001/ingredients", "", 200, `[{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2},{"id_recipe":4000000001,"id_ingredient":3000000002,"count":3}]`},
+		{"missing recipe", "POST", "/recipies/ingredient", `{"id_recipe":1,"id_ingredient":3000000001,"count":2}`, 404, `{"error":"La recette renseignée n'existe pas"}`},
+		{"missing ingredient", "POST", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":1,"count":2}`, 404, `{"error":"L'ingrédient renseigné n'existe pas"}`},
+		{"create onion", "POST", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":3000000002,"count":3}`, 201, `{"id_recipe":4000000001,"id_ingredient":3000000002,"count":3,"name":""}`},
+		{"create tomato", "POST", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2}`, 201, `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2,"name":""}`},
+		{"duplicate", "POST", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":7}`, 409, `{"error":"Cet ingrédient est déjà associé à la recette"}`},
+		{"other recipe", "POST", "/recipies/ingredient", `{"id_recipe":4000000002,"id_ingredient":3000000001,"count":2147483647}`, 201, `{"id_recipe":4000000002,"id_ingredient":3000000001,"count":2147483647,"name":""}`},
+		{"update missing ingredient", "PATCH", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":1,"count":5}`, 404, `{"error":"L'ingrédient renseigné n'existe pas"}`},
+		{"update missing recipe", "PATCH", "/recipies/ingredient", `{"id_recipe":1,"id_ingredient":3000000001,"count":5}`, 404, `{"error":"La recette renseignée n'existe pas"}`},
+		{"update missing association", "PATCH", "/recipies/ingredient", `{"id_recipe":4000000003,"id_ingredient":3000000001,"count":5}`, 404, `{"error":"Ingrédient non associé à une recette"}`},
+		{"update to maximum count", "PATCH", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2147483647}`, 200, `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":2147483647}`},
+		{"update tomato", "PATCH", "/recipies/ingredient", `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":5}`, 200, `{"id_recipe":4000000001,"id_ingredient":3000000001,"count":5}`},
+		{"other recipe unchanged", "GET", "/recipies/4000000002/ingredients", "", 200, `[{"id_recipe":4000000002,"id_ingredient":3000000001,"count":2147483647,"name":"Tomate"}]`},
+		{"sorted and filtered", "GET", "/recipies/4000000001/ingredients", "", 200, `[{"id_recipe":4000000001,"id_ingredient":3000000001,"count":5,"name":"Tomate"},{"id_recipe":4000000001,"id_ingredient":3000000002,"count":3,"name":"Oignon"}]`},
 		{"empty recipe", "GET", "/recipies/4000000003/ingredients", "", 200, `[]`},
 		{"missing recipe list", "GET", "/recipies/1/ingredients", "", 404, `{"error":"La recette renseignée n'existe pas"}`},
 	} {
@@ -109,8 +115,11 @@ func TestAssociationDatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkAssociationResponse(t, router, "GET", "/recipies/4000000001/ingredients", "", 500,
-		`{"error":"Impossible de récupérer les ingrédients de la recette"}`)
-	checkAssociationResponse(t, router, "POST", "/recipies/add_ingredient_to_recipe",
+		`{"error":"Lecture des associations a échoué"}`)
+	checkAssociationResponse(t, router, "POST", "/recipies/ingredient",
 		`{"id_recipe":4000000001,"id_ingredient":3000000001,"count":1}`, 500,
 		`{"error":"Impossible de créer la relation"}`)
+	checkAssociationResponse(t, router, "PATCH", "/recipies/ingredient",
+		`{"id_recipe":4000000001,"id_ingredient":3000000001,"count":1}`, 500,
+		`{"error":"Impossible de modifier la relation"}`)
 }
