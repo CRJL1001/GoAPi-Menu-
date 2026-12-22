@@ -111,16 +111,10 @@ func (h *IncludeRecipeHandler) Delete(c *gin.Context) {
 	helper := HandlersHelper{DB: h.DB}
 
 	if !helper.MenuExists(c, input.Id_menu) {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "Le menu n'existe pas",
-		})
 		return
 	}
 
 	if !helper.RecipeExists(c, input.Id_recipe) {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "Recette introuvable",
-		})
 		return
 	}
 
