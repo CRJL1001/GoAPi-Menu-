@@ -38,6 +38,7 @@ func Register(router *gin.Engine, db *pgxpool.Pool) {
 	recipies.GET("", recipe_handler.Index)
 	recipies.GET("/:id", recipe_handler.Show)
 	recipies.POST("/add_ingredient_to_recipe", include_ingredient_handler.Create)
+	recipies.DELETE("/:id/ingredients/:ingredient_id", include_ingredient_handler.Delete)
 	recipies.GET("/:id/ingredients", recipe_handler.ShowIngredients)
 	recipies.DELETE("/:id", recipe_handler.Delete)
 	recipies.PATCH("/:id", recipe_handler.Update)

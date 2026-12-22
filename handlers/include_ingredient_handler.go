@@ -95,3 +95,53 @@ func (h *IncludeIngredientHandler) Create(c *gin.Context) {
 
 	c.JSON(http.StatusCreated, include_ingredient)
 }
+
+func (h *IncludeIngredientHandler) Delete(c *gin.Context) {
+	var input struct {
+		Id_ingredient int64 `uri:"ingredient_id"`
+		Id_recipe     int64 `uri:"id"`
+	}
+
+	if err := c.ShouldBindUri(&input); err != nil || input.Id_ingredient <= 0 || input.Id_recipe <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Identifiant(s) incorrect(s)",
+		})
+		return
+	}
+
+	helper := HandlersHelper{DB: h.DB}
+
+	if !helper.RecipeExists(c, input.Id_recipe) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "La recette n'existe pas",
+		})
+		return
+	}
+
+	if !helper.IngredientExists(c, input.Id_ingredient) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": "Ingrédient introuvable",
+		})
+		return
+	}
+
+	timed_ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	_, err := h.DB.Exec(
+		timed_ctx,
+		`DELETE FROM include_ingredients WHERE
+			id_recipe = $1 AND id_ingredient = $2`,
+		input.Id_recipe, input.Id_ingredient,
+	)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Impossible de supprimer l'association",
+		})
+		return
+	}
+
+	log.Printf("Création d'une association")
+	c.Status(http.StatusNoContent)
+}
